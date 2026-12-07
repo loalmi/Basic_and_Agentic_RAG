@@ -1,0 +1,91 @@
+{
+  "source": "PostgreSQL 17 Documentation",
+  "download_date": "2026-12-07",
+  "base_url": "https://www.postgresql.org/docs/17/",
+  "files": [
+    {
+      "rel_path": "docs/indexes/11.0-indexes-overview.md",
+      "url": "https://www.postgresql.org/docs/17/indexes.html",
+      "source_type": "documentation",
+      "title": "11.0 Indexes Overview"
+    },
+    {
+      "rel_path": "docs/indexes/11.1-introduction.md",
+      "url": "https://www.postgresql.org/docs/17/indexes-intro.html",
+      "source_type": "documentation",
+      "title": "11.1 Introduction"
+    },
+    {
+      "rel_path": "docs/indexes/11.2-index-types.md",
+      "url": "https://www.postgresql.org/docs/17/indexes-types.html",
+      "source_type": "documentation",
+      "title": "11.2 Index Types"
+    },
+    {
+      "rel_path": "docs/indexes/11.3-multicolumn-indexes.md",
+      "url": "https://www.postgresql.org/docs/17/indexes-multicolumn.html",
+      "source_type": "documentation",
+      "title": "11.3 Multicolumn Indexes"
+    },
+    {
+      "rel_path": "docs/indexes/11.4-indexes-and-order-by.md",
+      "url": "https://www.postgresql.org/docs/17/indexes-ordering.html",
+      "source_type": "documentation",
+      "title": "11.4 Indexes And Order By"
+    },
+    {
+      "rel_path": "docs/indexes/11.5-combining-multiple-indexes.md",
+      "url": "https://www.postgresql.org/docs/17/indexes-bitmap-scans.html",
+      "source_type": "documentation",
+      "title": "11.5 Combining Multiple Indexes"
+    },
+    {
+      "rel_path": "docs/indexes/11.6-unique-indexes.md",
+      "url": "https://www.postgresql.org/docs/17/indexes-unique.html",
+      "source_type": "documentation",
+      "title": "11.6 Unique Indexes"
+    },
+    {
+      "rel_path": "docs/indexes/11.7-indexes-on-expressions.md",
+      "url": "https://www.postgresql.org/docs/17/indexes-expressional.html",
+      "source_type": "documentation",
+      "title": "11.7 Indexes On Expressions"
+    },
+    {
+      "rel_path": "docs/indexes/11.8-partial-indexes.md",
+      "url": "https://www.postgresql.org/docs/17/indexes-partial.html",
+      "source_type": "documentation",
+      "title": "11.8 Partial Indexes"
+    },
+    {
+      "rel_path": "docs/indexes/11.9-index-only-scans.md",
+      "url": "https://www.postgresql.org/docs/17/indexes-index-only-scans.html",
+      "source_type": "documentation",
+      "title": "11.9 Index Only Scans"
+    },
+    {
+      "rel_path": "docs/indexes/11.10-operator-classes.md",
+      "url": "https://www.postgresql.org/docs/17/indexes-opclass.html",
+      "source_type": "documentation",
+      "title": "11.10 Operator Classes"
+    },
+    {
+      "rel_path": "docs/indexes/11.11-index-collations.md",
+      "url": "https://www.postgresql.org/docs/17/indexes-collations.html",
+      "source_type": "documentation",
+      "title": "11.11 Index Collations"
+    },
+    {
+      "rel_path": "docs/indexes/11.12-examining-index-usage.md",
+      "url": "https://www.postgresql.org/docs/17/indexes-examine.html",
+      "source_type": "documentation",
+      "title": "11.12 Examining Index Usage"
+    },
+    {
+      "rel_path": "docs/query-plans/14.1-using-explain.md",
+      "url": "https://www.postgresql.org/docs/17/using-explain.html",
+      "source_type": "documentation",
+      "title": "14.1 Using Explain"
+    }
+  ]
+}

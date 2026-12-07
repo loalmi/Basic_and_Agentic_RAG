@@ -1,0 +1,29 @@
+# Секреты
+.env
+*.env
+
+# Виртуальные окружения
+lab2_env/
+.venv/
+venv/
+
+# Кэш и модели
+.hf_cache/
+hf_cache/
+__pycache__/
+*.pyc
+*.pyo
+
+# Данные и артефакты (тяжёлые)
+raw_html/
+storage/indexes/*.faiss
+storage/indexes/*.pkl
+storage/chunks_*.json
+# corpus/
+# !corpus/manifest.json
+# corpus сохраняем — это результат конвертации, его можно восстановить скриптом,
+# но в репозитории он полезен для воспроизводимости
+
+# VS Code
+.vscode/
+.idea/
