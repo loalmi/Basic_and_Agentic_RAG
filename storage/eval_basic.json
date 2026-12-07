@@ -1,0 +1,350 @@
+[
+  {
+    "question": "Какой тип индекса PostgreSQL создаёт по умолчанию?",
+    "answer": "По умолчанию команда CREATE INDEX в PostgreSQL создаёт индекс типа B-tree (B-Tree). Это указано в разделе 11.2 «Index Types»: «By default, the CREATE INDEX command creates B-tree indexes, which fit the most common situations». Другие типы индексов (Hash, GiST, SP-GiST, GIN, BRIN, bloom) выбираются явно с помощью ключевого слова USING.",
+    "status": "answered",
+    "source_ids": [
+      "11_6-unique-indexes-str-000"
+    ],
+    "sources": [
+      {
+        "chunk_id": "11_6-unique-indexes-str-000",
+        "url": "https://www.postgresql.org/docs/17/indexes-unique.html",
+        "rel_path": "docs/indexes/11.6-unique-indexes.md",
+        "lines": "7-31"
+      }
+    ],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "11_6-unique-indexes-str-000",
+      "11_2-index-types-str-000",
+      "11_0-indexes-overview-str-000"
+    ],
+    "elapsed_sec": 6.59,
+    "q_id": "direct_1",
+    "q_type": "direct",
+    "expected_sources": [
+      "11_2-index-types-str-000"
+    ],
+    "expected_facts": [
+      "По умолчанию CREATE INDEX создаёт B-tree индексы"
+    ]
+  },
+  {
+    "question": "Как создать индекс по выражению (functional index) в PostgreSQL?",
+    "answer": "Индекс по выражению (functional index) в PostgreSQL создаётся с помощью команды CREATE INDEX, указывая в скобках функцию или скалярное выражение, вычисляемое из одной или нескольких колонок таблицы.\n\nПример 1 — индекс по функции lower():\n```sql\nCREATE INDEX test1_lower_col1_idx ON test1 (lower(col1));\n```\n(Парентезы вокруг выражения можно опустить, если это просто вызов функции.)\n\nПример 2 — индекс по составному выражению:\n```sql\nCREATE INDEX people_names ON people ((first_name || ' ' || last_name));\n```\n(Двойные скобки обязательны, когда выражение не является простым вызовом функции.)\n\nТакой индекс позволяет быстро выполнять запросы вида `WHERE lower(col1) = 'value'` или `WHERE (first_name || ' ' || last_name) = 'John Smith'`, поскольку система воспринимает их как `WHERE indexedcolumn = 'constant'`.\n\nЕсли индекс объявить UNIQUE, он может принудительно обеспечивать ограничения, которые нельзя выразить обычным unique-ограничением (например, запрет строк, различающихся только регистром).\n\nИндексы по выражениям дороже в обслуживании: выражение вычисляется при каждом вставке и non-HOT обновлении, но не пересчитывается при поиске по индексу.\n\nИсточник: [ID: 11_7-indexes-on-expressions-str-000]",
+    "status": "answered",
+    "source_ids": [
+      "11_7-indexes-on-expressions-str-000"
+    ],
+    "sources": [
+      {
+        "chunk_id": "11_7-indexes-on-expressions-str-000",
+        "url": "https://www.postgresql.org/docs/17/indexes-expressional.html",
+        "rel_path": "docs/indexes/11.7-indexes-on-expressions.md",
+        "lines": "1-47"
+      }
+    ],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "11_0-indexes-overview-str-000",
+      "11_2-index-types-str-000",
+      "11_7-indexes-on-expressions-str-000"
+    ],
+    "elapsed_sec": 8.99,
+    "q_id": "direct_2",
+    "q_type": "direct",
+    "expected_sources": [
+      "11_7-indexes-on-expressions-str-000"
+    ],
+    "expected_facts": [
+      "Синтаксис: CREATE INDEX ... ON table (lower(column)) или (column + 1)",
+      "Индекс по выражению используется, когда запросы фильтруют по этому выражению"
+    ]
+  },
+  {
+    "question": "Что означает опция BUFFERS в EXPLAIN ANALYZE?",
+    "answer": "Опция BUFFERS в EXPLAIN ANALYZE используется для получения дополнительных статистических данных о работе запроса в реальном времени. Она показывает количество буферов, использованных на каждом узле плана запроса (например, \"Buffers: shared hit=14 read=3\"), что помогает определить, какие части запроса являются наиболее I/O-интенсивными. (ID: 14_1-using-explain-str-020)",
+    "status": "answered",
+    "source_ids": [
+      "14_1-using-explain-str-020"
+    ],
+    "sources": [
+      {
+        "chunk_id": "14_1-using-explain-str-020",
+        "url": "https://www.postgresql.org/docs/17/using-explain.html",
+        "rel_path": "docs/query-plans/14.1-using-explain.md",
+        "lines": "453-485"
+      }
+    ],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "14_1-using-explain-str-020",
+      "14_1-using-explain-str-019",
+      "14_1-using-explain-str-023",
+      "14_1-using-explain-str-013",
+      "14_1-using-explain-str-004"
+    ],
+    "elapsed_sec": 6.13,
+    "q_id": "direct_3",
+    "q_type": "direct",
+    "expected_sources": [
+      "14_1-using-explain-str-020"
+    ],
+    "expected_facts": [
+      "BUFFERS показывает статистику по чтению/записи страниц (shared hit/read, etc.)",
+      "Помогает определить наиболее I/O-интенсивные части запроса"
+    ]
+  },
+  {
+    "question": "Когда движок может вернуть результат прямо из индекса и избежать обращения к строкам таблицы?",
+    "answer": "В предоставленных фрагментах документации PostgreSQL 17 нет описания механизма, при котором движок возвращает результат прямо из индекса, не обращаясь к строкам таблицы (так называемый index-only scan). Фрагменты касаются только:\n\n- «lossy» индексов GiST, которые возвращают кандидаты и требуют повторной проверки по строкам таблицы [ID: 14_1-using-explain-str-019, 14_1-using-explain-str-018];\n- использования индексов для удовлетворения ORDER BY, где индекс доставляет строки в отсортированном порядке, но всё равно обращается к таблице [ID: 11_4-indexes-and-order-by-str-000].\n\nСледовательно, в текущем корпусе нет сведений о том, когда PostgreSQL может вернуть результат исключительно из индекса без обращения к строкам таблицы.",
+    "status": "insufficient_context",
+    "source_ids": [],
+    "sources": [],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "14_1-using-explain-str-019",
+      "14_1-using-explain-str-018",
+      "11_4-indexes-and-order-by-str-000"
+    ],
+    "elapsed_sec": 6.22,
+    "q_id": "paraphrased_1",
+    "q_type": "paraphrased",
+    "expected_sources": [
+      "11_9-index-only-scans-str-000"
+    ],
+    "expected_facts": [
+      "Index-Only Scan: если все запрошенные колонки есть в индексе",
+      "Нужен visibility map, чтобы избежать heap fetch"
+    ]
+  },
+  {
+    "question": "Как заставить PostgreSQL использовать индекс, если планировщик его игнорирует?",
+    "answer": "В предоставленных фрагментах документации PostgreSQL 17 нет информации о том, как заставить планировщик использовать индекс, если он его игнорирует (например, через SET enable_indexscan = off, SET enable_seqscan = off, или через HINT-расширения). Фрагменты касаются только типов индексов, уникальных индексов и вывода EXPLAIN.",
+    "status": "insufficient_context",
+    "source_ids": [],
+    "sources": [],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "14_1-using-explain-str-026",
+      "11_6-unique-indexes-str-000",
+      "11_2-index-types-str-000"
+    ],
+    "elapsed_sec": 5.94,
+    "q_id": "paraphrased_2",
+    "q_type": "paraphrased",
+    "expected_sources": [
+      "14_1-using-explain-str-019"
+    ],
+    "expected_facts": [
+      "Можно временно отключить seqscan: SET enable_seqscan TO off;",
+      "Это диагностический приём, не для продакшена"
+    ]
+  },
+  {
+    "question": "Почему индекс может замедлить вставку данных?",
+    "answer": "В предоставленных фрагментах документации PostgreSQL 17 нет прямого объяснения того, почему индекс может замедлить вставку данных. Фрагменты касаются работы GiST-индексов (lossy-поиск), уникальных индексов и многоколоночных индексов, но не содержат информации о влиянии индексов на производительность операций INSERT.",
+    "status": "insufficient_context",
+    "source_ids": [],
+    "sources": [],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "14_1-using-explain-str-019",
+      "11_6-unique-indexes-str-000",
+      "11_3-multicolumn-indexes-str-000"
+    ],
+    "elapsed_sec": 6.18,
+    "q_id": "paraphrased_3",
+    "q_type": "paraphrased",
+    "expected_sources": [
+      "11_1-introduction-str-000"
+    ],
+    "expected_facts": [
+      "Индекс нужно синхронизировать с таблицей при INSERT/UPDATE/DELETE",
+      "Это добавляет overhead к операциям манипуляции данными"
+    ]
+  },
+  {
+    "question": "Почему B-tree может ускорить ORDER BY … LIMIT и как проверить по плану, что отдельной сортировки нет?",
+    "answer": "B-tree — единственный тип индекса в PostgreSQL, который может выдавать строки уже в отсортированном порядке, поэтому ORDER BY может быть выполнен без отдельного шага сортировки [ID: 11_4-indexes-and-order-by-str-000].\n\nПочему это ускоряет ORDER BY … LIMIT: при явной сортировке планировщику приходится обработать ВСЕ данные, чтобы найти первые n строк; если же есть индекс, совпадающий с ORDER BY, первые n строк извлекаются напрямую, без сканирования остальной части таблицы [ID: 11_4-indexes-and-order-by-str-000].\n\nКак проверить по плану, что отдельной сортировки нет: в EXPLAIN-плане не должно быть узла Sort — вместо него должен быть узел Index Scan (или Index Only Scan) по соответствующему B-tree индексу, который уже выдаёт строки в нужном порядке [ID: 11_4-indexes-and-order-by-str-000].",
+    "status": "partial",
+    "source_ids": [
+      "11_4-indexes-and-order-by-str-000"
+    ],
+    "sources": [
+      {
+        "chunk_id": "11_4-indexes-and-order-by-str-000",
+        "url": "https://www.postgresql.org/docs/17/indexes-ordering.html",
+        "rel_path": "docs/indexes/11.4-indexes-and-order-by.md",
+        "lines": "1-34"
+      }
+    ],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "11_4-indexes-and-order-by-str-000",
+      "11_2-index-types-str-001",
+      "11_2-index-types-str-000"
+    ],
+    "elapsed_sec": 5.4,
+    "q_id": "multi_1",
+    "q_type": "multi_source",
+    "expected_sources": [
+      "11_4-indexes-and-order-by-str-000",
+      "14_1-using-explain-str-001"
+    ],
+    "expected_facts": [
+      "B-tree хранит данные в отсортированном порядке, поэтому Index Scan может вернуть строки уже в нужном порядке",
+      "При LIMIT планировщик может остановиться раньше, не читая всю таблицу",
+      "В плане не должно быть узла Sort; должен быть Index Scan с нужным индексом"
+    ]
+  },
+  {
+    "question": "Как частичный индекс (partial index) помогает уменьшить размер индекса, и как это видно в плане запроса?",
+    "answer": "Проверяю предоставленные фрагменты...",
+    "status": "insufficient_context",
+    "source_ids": [],
+    "sources": [],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [],
+    "elapsed_sec": 5.66,
+    "q_id": "multi_2",
+    "q_type": "multi_source",
+    "expected_sources": [
+      "11_8-partial-indexes-str-000",
+      "14_1-using-explain-str-001"
+    ],
+    "expected_facts": [
+      "Partial index создаётся с условием WHERE и содержит только строки, удовлетворяющие условию",
+      "Это уменьшает размер индекса и ускоряет его обновление",
+      "В плане запроса виден Index Scan / Bitmap Index Scan по этому индексу при выполнении условия"
+    ]
+  },
+  {
+    "question": "Чем GiST отличается от B-tree по типу поддерживаемых операторов, и как это отражается на плане запроса?",
+    "answer": "B-tree поддерживает фиксированный набор операторов сравнения: <, <=, =, >=, >, а также эквивалентные конструкции BETWEEN, IN, IS NULL/IS NOT NULL, и (при определённых условиях) LIKE/~ с якорем в начале строки [ID: 11_2-index-types-str-000, 11_2-index-types-str-001]. Планировщик использует B-tree, когда индексированный столбец участвует в сравнении этими операторами [ID: 11_2-index-types-str-000].\n\nGiST — это не один тип индекса, а инфраструктура, в рамках которой можно реализовать множество различных стратегий индексирования. Конкретные операторы, доступные для GiST-индекса, зависят от выбранного operator class (стратегии индексирования) [ID: 11_2-index-types-str-003]. Например, для двумерных геометрических типов GiST поддерживает операторы <<, &<, &>, >>, <<|, &<|, |&>, |>>, @>, <@, ~=, && [ID: 11_2-index-types-str-003]. GiST также способен оптимизировать «nearest-neighbor» запросы (например, ORDER BY location <-> point ... LIMIT 10), если соответствующий operator class поддерживает ordering operators [ID: 11_2-index-types-str-003].\n\nТаким образом, B-tree работает с фиксированным набором операторов сравнения и сортировки, тогда как GiST поддерживает произвольные наборы операторов, определяемые конкретным operator class, включая геометрические и nearest-neighbor запросы. В плане запроса это отражается тем, что для B-tree планировщик рассматривает индекс при стандартных сравнениях, а для GiST — при использовании операторов, объявленных в соответствующем operator class [ID: 11_2-index-types-str-000, 11_2-index-types-str-003].",
+    "status": "answered",
+    "source_ids": [
+      "11_2-index-types-str-000",
+      "11_2-index-types-str-001",
+      "11_2-index-types-str-003"
+    ],
+    "sources": [
+      {
+        "chunk_id": "11_2-index-types-str-000",
+        "url": "https://www.postgresql.org/docs/17/indexes-types.html",
+        "rel_path": "docs/indexes/11.2-index-types.md",
+        "lines": "7-35"
+      },
+      {
+        "chunk_id": "11_2-index-types-str-001",
+        "url": "https://www.postgresql.org/docs/17/indexes-types.html",
+        "rel_path": "docs/indexes/11.2-index-types.md",
+        "lines": "37-39"
+      },
+      {
+        "chunk_id": "11_2-index-types-str-003",
+        "url": "https://www.postgresql.org/docs/17/indexes-types.html",
+        "rel_path": "docs/indexes/11.2-index-types.md",
+        "lines": "49-67"
+      }
+    ],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "11_2-index-types-str-004",
+      "11_2-index-types-str-000",
+      "11_2-index-types-str-003",
+      "11_2-index-types-str-001",
+      "11_0-indexes-overview-str-000"
+    ],
+    "elapsed_sec": 6.47,
+    "q_id": "multi_3",
+    "q_type": "multi_source",
+    "expected_sources": [
+      "11_2-index-types-str-002",
+      "14_1-using-explain-str-019"
+    ],
+    "expected_facts": [
+      "GiST поддерживает операторы для геометрических данных (<<, &<, && и т.д.), а B-tree — для сравнений (<, <=, =, >=, >)",
+      "GiST может быть lossy: индекс возвращает кандидатов, затем выполняется recheck",
+      "В плане это видно как 'Rows Removed by Index Recheck'"
+    ]
+  },
+  {
+    "question": "Сколько миллисекунд займёт запрос на моём сервере при 100 параллельных пользователях?",
+    "answer": "В предоставленных фрагментах документации нет информации о том, сколько миллисекунд займёт запрос на вашем сервере при 100 параллельных пользователях. Приведённые примеры EXPLAIN ANALYZE показывают время выполнения конкретного запроса на тестовых таблицах (например, 3.036 мс для одного запроса [ID: 14_1-using-explain-str-017]), но не содержат данных о нагрузке от параллельных пользователей или о вашем конкретном сервере.",
+    "status": "insufficient_context",
+    "source_ids": [],
+    "sources": [],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "14_1-using-explain-str-017",
+      "14_1-using-explain-str-003"
+    ],
+    "elapsed_sec": 6.68,
+    "q_id": "no_answer_1",
+    "q_type": "no_answer",
+    "expected_sources": [],
+    "expected_facts": []
+  },
+  {
+    "question": "Какая версия PostgreSQL лучше всего подходит для продакшена в 2026 году?",
+    "answer": "В предоставленных фрагментах документации PostgreSQL 17 нет информации о том, какая версия PostgreSQL лучше всего подходит для продакшена в 2026 году. Фрагменты касаются только тем индексов и EXPLAIN в документации версии 17.12.",
+    "status": "insufficient_context",
+    "source_ids": [],
+    "sources": [],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "11_0-indexes-overview-str-000",
+      "14_1-using-explain-str-000",
+      "11_4-indexes-and-order-by-str-000"
+    ],
+    "elapsed_sec": 5.8,
+    "q_id": "no_answer_2",
+    "q_type": "no_answer",
+    "expected_sources": [],
+    "expected_facts": []
+  },
+  {
+    "question": "Какой индекс выбрать для колонки jsonb в моей таблице с 10 млн строк?",
+    "answer": "В предоставленных фрагментах документации PostgreSQL 17 нет конкретных рекомендаций по выбору типа индекса для колонки jsonb. В разделе 11.2 перечислены доступные типы индексов (B-tree, Hash, GiST, SP-GiST, GIN, BRIN, bloom) [ID: 11_2-index-types-str-000], но ни один из фрагментов не описывает, какой из них оптимален именно для jsonb и при каком объёме данных (например, 10 млн строк). Для получения ответа необходимо обратиться к разделу 11.2.5 (GIN) или 11.2.3 (GiST) документации, где обычно описывается поддержка jsonb.",
+    "status": "insufficient_context",
+    "source_ids": [],
+    "sources": [],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "11_0-indexes-overview-str-000",
+      "11_2-index-types-str-000",
+      "11_11-index-collations-str-000"
+    ],
+    "elapsed_sec": 5.3,
+    "q_id": "no_answer_3",
+    "q_type": "no_answer",
+    "expected_sources": [],
+    "expected_facts": []
+  }
+]
