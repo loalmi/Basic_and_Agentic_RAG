@@ -1,4 +1,4 @@
-# Basic and Agentic RAG — PostgreSQL 17
+# Basic and Agentic RAG - PostgreSQL 17
 
 Лабораторная работа № 2: базовый и агентский RAG по официальной документации PostgreSQL 17.
 
