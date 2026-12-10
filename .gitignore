@@ -19,6 +19,9 @@ raw_html/
 storage/indexes/*.faiss
 storage/indexes/*.pkl
 storage/chunks_*.json
+# результаты прогонов сохраняем
+!storage/eval_basic.json
+!storage/eval_agent.json
 # corpus/
 # !corpus/manifest.json
 # corpus сохраняем — это результат конвертации, его можно восстановить скриптом,

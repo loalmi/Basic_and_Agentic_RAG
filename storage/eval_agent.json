@@ -1,0 +1,1625 @@
+[
+  {
+    "question": "Какой тип индекса PostgreSQL создаёт по умолчанию?",
+    "answer": "По умолчанию команда CREATE INDEX в PostgreSQL создаёт B-tree (B-дерево) индексы, так как они подходят для большинства типичных ситуаций.",
+    "status": "answered",
+    "source_ids": [
+      "11_2-index-types-str-000"
+    ],
+    "sources": [
+      {
+        "chunk_id": "11_2-index-types-str-000",
+        "url": "https://www.postgresql.org/docs/17/indexes-types.html",
+        "rel_path": "docs/indexes/11.2-index-types.md",
+        "lines": "7-35"
+      }
+    ],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "11_2-index-types-str-000",
+      "11_6-unique-indexes-str-000",
+      "11_10-operator-classes-str-001",
+      "11_3-multicolumn-indexes-str-000",
+      "11_12-examining-index-usage-str-000",
+      "11_0-indexes-overview-str-000",
+      "11_10-operator-classes-str-000",
+      "11_4-indexes-and-order-by-str-000"
+    ],
+    "log": [
+      {
+        "step": 1,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "default index type created by CREATE INDEX"
+        },
+        "found_chunk_ids": [
+          "11_2-index-types-str-000",
+          "11_6-unique-indexes-str-000",
+          "11_10-operator-classes-str-001",
+          "11_3-multicolumn-indexes-str-000",
+          "11_12-examining-index-usage-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_2-index-types-str-000\", \"text\": \"## 11.2. Index Types [#](indexes-types.html#INDEXES-TYPES)\\n\\n[11.2.1. B-Tree](indexes-types.html#INDEXES-TYPES-BTREE)\\n\\n[11.2.2. Hash](indexes-types.html#INDEXES-TYPES-HASH)\\n\\n[11.2.3. GiST](indexes-types.html#INDEXES-TYPE-GIST)\\n\\n[11.2.4. SP-Gi..."
+      },
+      {
+        "step": 1,
+        "tool": "tool_search_fulltext",
+        "args": {
+          "query": "default index type btree"
+        },
+        "found_chunk_ids": [
+          "11_2-index-types-str-000",
+          "11_0-indexes-overview-str-000",
+          "11_10-operator-classes-str-000",
+          "11_10-operator-classes-str-001",
+          "11_4-indexes-and-order-by-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_2-index-types-str-000\", \"text\": \"## 11.2. Index Types [#](indexes-types.html#INDEXES-TYPES)\\n\\n[11.2.1. B-Tree](indexes-types.html#INDEXES-TYPES-BTREE)\\n\\n[11.2.2. Hash](indexes-types.html#INDEXES-TYPES-HASH)\\n\\n[11.2.3. GiST](indexes-types.html#INDEXES-TYPE-GIST)\\n\\n[11.2.4. SP-Gi..."
+      },
+      {
+        "step": 2,
+        "tool": "tool_read_file",
+        "args": {
+          "rel_path": "docs/indexes/11.2-index-types.md",
+          "line_from": 1,
+          "line_to": 40
+        },
+        "found_chunk_ids": [],
+        "result_preview": "1: | 11.2. Index Types | | | | |\n2: | --- | --- | --- | --- | --- |\n3: | [Prev](indexes-intro.html \"11.1. Introduction\") | [Up](indexes.html \"Chapter 11. Indexes\") | Chapter 11. Indexes | [Home](https://www.postgresql.org/docs/17/index.html \"PostgreSQL 17.12 Documentation\") | [Next](indexes-multicol..."
+      }
+    ],
+    "tool_calls_count": 3,
+    "llm_calls_count": 4,
+    "elapsed_sec": 9.22,
+    "stopped_reason": "final_answer",
+    "q_id": "direct_1",
+    "q_type": "direct",
+    "expected_sources": [
+      "11_2-index-types-str-000"
+    ],
+    "expected_facts": [
+      "По умолчанию CREATE INDEX создаёт B-tree индексы"
+    ]
+  },
+  {
+    "question": "Как создать индекс по выражению (functional index) в PostgreSQL?",
+    "answer": "В PostgreSQL индекс по выражению (functional index) создаётся командой CREATE INDEX, в которой вместо имени столбца указывается функция или скалярное выражение, вычисляемое из одного или нескольких столбцов таблицы.\n\nСинтаксис:\n```sql\nCREATE INDEX имя_индекса ON имя_таблицы (выражение);\n```\n\nПримеры:\n\n1. Индекс по функции lower() для регистронезависимых сравнений:\n```sql\nCREATE INDEX test1_lower_col1_idx ON test1 (lower(col1));\n```\nТакой индекс позволяет быстро выполнять запросы вида:\n```sql\nSELECT * FROM test1 WHERE lower(col1) = 'value';\n```\n\n2. Индекс по составному выражению (конкатенации строк):\n```sql\nCREATE INDEX people_names ON people ((first_name || ' ' || last_name));\n```\nЗдесь выражение заключено в дополнительные скобки, что требуется синтаксисом CREATE INDEX, когда выражение не является простым вызовом функции.\n\nВажные особенности:\n- Если индекс объявить UNIQUE, он запретит создание строк, значения которых различаются только регистром (в случае lower()) или полностью совпадают.\n- Выражения в индексе вычисляются при вставке и обновлении (non-HOT update), но НЕ пересчитываются при поиске — результат уже хранится в индексе.\n- Индексы по выражениям полезны, когда скорость выборки важнее скорости вставки/обновления.",
+    "status": "answered",
+    "source_ids": [
+      "11_7-indexes-on-expressions-str-000"
+    ],
+    "sources": [
+      {
+        "chunk_id": "11_7-indexes-on-expressions-str-000",
+        "url": "https://www.postgresql.org/docs/17/indexes-expressional.html",
+        "rel_path": "docs/indexes/11.7-indexes-on-expressions.md",
+        "lines": "1-47"
+      }
+    ],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "11_7-indexes-on-expressions-str-000",
+      "11_1-introduction-str-000",
+      "11_9-index-only-scans-str-000",
+      "11_8-partial-indexes-str-000",
+      "11_2-index-types-str-000",
+      "11_6-unique-indexes-str-000",
+      "11_11-index-collations-str-000",
+      "11_3-multicolumn-indexes-str-000"
+    ],
+    "log": [
+      {
+        "step": 1,
+        "tool": "tool_search_fulltext",
+        "args": {
+          "query": "CREATE INDEX expression functional index",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "11_7-indexes-on-expressions-str-000",
+          "11_1-introduction-str-000",
+          "11_9-index-only-scans-str-000",
+          "11_8-partial-indexes-str-000",
+          "11_2-index-types-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_7-indexes-on-expressions-str-000\", \"text\": \"| 11.7. Indexes on Expressions | | | | |\\n| --- | --- | --- | --- | --- |\\n| [Prev](indexes-unique.html \\\"11.6. Unique Indexes\\\") | [Up](indexes.html \\\"Chapter 11. Indexes\\\") | Chapter 11. Indexes | [Home](https://www.postgresql.org/docs/..."
+      },
+      {
+        "step": 1,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "how to create an index on an expression",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "11_7-indexes-on-expressions-str-000",
+          "11_2-index-types-str-000",
+          "11_6-unique-indexes-str-000",
+          "11_11-index-collations-str-000",
+          "11_3-multicolumn-indexes-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_7-indexes-on-expressions-str-000\", \"text\": \"| 11.7. Indexes on Expressions | | | | |\\n| --- | --- | --- | --- | --- |\\n| [Prev](indexes-unique.html \\\"11.6. Unique Indexes\\\") | [Up](indexes.html \\\"Chapter 11. Indexes\\\") | Chapter 11. Indexes | [Home](https://www.postgresql.org/docs/..."
+      },
+      {
+        "step": 2,
+        "tool": "tool_search_fulltext",
+        "args": {
+          "query": "CREATE INDEX expression syntax index expression parentheses",
+          "k": 3
+        },
+        "found_chunk_ids": [
+          "11_7-indexes-on-expressions-str-000",
+          "11_1-introduction-str-000",
+          "11_9-index-only-scans-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_7-indexes-on-expressions-str-000\", \"text\": \"| 11.7. Indexes on Expressions | | | | |\\n| --- | --- | --- | --- | --- |\\n| [Prev](indexes-unique.html \\\"11.6. Unique Indexes\\\") | [Up](indexes.html \\\"Chapter 11. Indexes\\\") | Chapter 11. Indexes | [Home](https://www.postgresql.org/docs/..."
+      },
+      {
+        "step": 3,
+        "tool": "tool_grep_corpus",
+        "args": {
+          "pattern": "expression",
+          "subdir": "docs/sql",
+          "max_matches": 10
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[{\"error\": \"Каталог не существует: D:\\\\Projects\\\\LLM\\\\Lab_2\\\\corpus\\\\docs\\\\sql\"}]"
+      },
+      {
+        "step": 4,
+        "tool": "tool_list_dir",
+        "args": {
+          "rel_path": "docs"
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[\"indexes/\", \"query-plans/\"]"
+      },
+      {
+        "step": 5,
+        "tool": "tool_list_dir",
+        "args": {
+          "rel_path": "docs/indexes"
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[\"11.0-indexes-overview.md\", \"11.1-introduction.md\", \"11.10-operator-classes.md\", \"11.11-index-collations.md\", \"11.12-examining-index-usage.md\", \"11.2-index-types.md\", \"11.3-multicolumn-indexes.md\", \"11.4-indexes-and-order-by.md\", \"11.5-combining-multiple-indexes.md\", \"11.6-unique-indexes.md\", \"11.7..."
+      },
+      {
+        "step": 6,
+        "tool": "tool_read_file",
+        "args": {
+          "rel_path": "docs/indexes/11.7-indexes-on-expressions.md",
+          "line_from": 1,
+          "line_to": 47
+        },
+        "found_chunk_ids": [],
+        "result_preview": "1: | 11.7. Indexes on Expressions | | | | |\n2: | --- | --- | --- | --- | --- |\n3: | [Prev](indexes-unique.html \"11.6. Unique Indexes\") | [Up](indexes.html \"Chapter 11. Indexes\") | Chapter 11. Indexes | [Home](https://www.postgresql.org/docs/17/index.html \"PostgreSQL 17.12 Documentation\") | [Next](in..."
+      },
+      {
+        "step": 7,
+        "tool": "tool_search_fulltext",
+        "args": {
+          "query": "CREATE INDEX syntax index expression",
+          "k": 3
+        },
+        "found_chunk_ids": [
+          "11_7-indexes-on-expressions-str-000",
+          "11_9-index-only-scans-str-000",
+          "11_1-introduction-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_7-indexes-on-expressions-str-000\", \"text\": \"| 11.7. Indexes on Expressions | | | | |\\n| --- | --- | --- | --- | --- |\\n| [Prev](indexes-unique.html \\\"11.6. Unique Indexes\\\") | [Up](indexes.html \\\"Chapter 11. Indexes\\\") | Chapter 11. Indexes | [Home](https://www.postgresql.org/docs/..."
+      }
+    ],
+    "tool_calls_count": 8,
+    "llm_calls_count": 8,
+    "elapsed_sec": 8.19,
+    "stopped_reason": "max_steps_reached",
+    "q_id": "direct_2",
+    "q_type": "direct",
+    "expected_sources": [
+      "11_7-indexes-on-expressions-str-000"
+    ],
+    "expected_facts": [
+      "Синтаксис: CREATE INDEX ... ON table (lower(column)) или (column + 1)",
+      "Индекс по выражению используется, когда запросы фильтруют по этому выражению"
+    ]
+  },
+  {
+    "question": "Что означает опция BUFFERS в EXPLAIN ANALYZE?",
+    "answer": "Опция BUFFERS в EXPLAIN ANALYZE используется для получения дополнительных статистических данных о работе с буферами (кэшем) во время выполнения запроса. Она показывает, сколько буферов было прочитано из кэша (shared hit) и сколько — с диска (read) на каждом узле плана запроса. Эти данные помогают определить, какие части запроса являются наиболее I/O-ёмкими, то есть требуют наибольшего количества операций ввода-вывода. Например, в выводе можно увидеть строки вида \"Buffers: shared hit=14 read=3\", где 14 — количество буферов, найденных в кэше, а 3 — количество буферов, прочитанных с диска.",
+    "status": "answered",
+    "source_ids": [
+      "14_1-using-explain-str-020",
+      "14_1-using-explain-str-019"
+    ],
+    "sources": [
+      {
+        "chunk_id": "14_1-using-explain-str-020",
+        "url": "https://www.postgresql.org/docs/17/using-explain.html",
+        "rel_path": "docs/query-plans/14.1-using-explain.md",
+        "lines": "453-485"
+      },
+      {
+        "chunk_id": "14_1-using-explain-str-019",
+        "url": "https://www.postgresql.org/docs/17/using-explain.html",
+        "rel_path": "docs/query-plans/14.1-using-explain.md",
+        "lines": "437-456"
+      }
+    ],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "14_1-using-explain-str-020",
+      "14_1-using-explain-str-019",
+      "14_1-using-explain-str-000",
+      "14_1-using-explain-str-015",
+      "14_1-using-explain-str-023",
+      "14_1-using-explain-str-001",
+      "14_1-using-explain-str-013",
+      "14_1-using-explain-str-010",
+      "14_1-using-explain-str-003",
+      "14_1-using-explain-str-024"
+    ],
+    "log": [
+      {
+        "step": 1,
+        "tool": "tool_search_fulltext",
+        "args": {
+          "query": "BUFFERS EXPLAIN ANALYZE",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-020",
+          "14_1-using-explain-str-019",
+          "14_1-using-explain-str-000",
+          "14_1-using-explain-str-015",
+          "14_1-using-explain-str-023"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-020\", \"text\": \"`EXPLAIN` has a `BUFFERS` option that can be used with `ANALYZE` to get even more run time statistics:\\n\\n```sql\\nEXPLAIN (ANALYZE, BUFFERS) SELECT * FROM tenk1 WHERE unique1 < 100 AND unique2 > 9000;\\n\\n                                           ..."
+      },
+      {
+        "step": 1,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "what does BUFFERS option in EXPLAIN ANALYZE show",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-023",
+          "14_1-using-explain-str-019",
+          "14_1-using-explain-str-020",
+          "14_1-using-explain-str-001",
+          "14_1-using-explain-str-013"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-023\", \"text\": \"The `Planning time` shown by `EXPLAIN ANALYZE` is the time it took to generate the query plan from the parsed query and optimize it. It does not include parsing or rewriting.\\n\\nThe `Execution time` shown by `EXPLAIN ANALYZE` includes executor sta..."
+      },
+      {
+        "step": 2,
+        "tool": "tool_grep_corpus",
+        "args": {
+          "pattern": "shared hit|local hit|temp hit|Buffers:",
+          "subdir": "docs",
+          "max_matches": 20
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[{\"rel_path\": \"docs/query-plans/14.1-using-explain.md\", \"line\": 463, \"text\": \"Buffers: shared hit=14 read=3\"}, {\"rel_path\": \"docs/query-plans/14.1-using-explain.md\", \"line\": 465, \"text\": \"Buffers: shared hit=4 read=3\"}, {\"rel_path\": \"docs/query-plans/14.1-using-explain.md\", \"line\": 468, \"text\": \"Buf..."
+      },
+      {
+        "step": 3,
+        "tool": "tool_search_fulltext",
+        "args": {
+          "query": "shared hit local temp buffers read dirtied written",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-020",
+          "14_1-using-explain-str-019",
+          "14_1-using-explain-str-010",
+          "14_1-using-explain-str-003",
+          "14_1-using-explain-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-020\", \"text\": \"`EXPLAIN` has a `BUFFERS` option that can be used with `ANALYZE` to get even more run time statistics:\\n\\n```sql\\nEXPLAIN (ANALYZE, BUFFERS) SELECT * FROM tenk1 WHERE unique1 < 100 AND unique2 > 9000;\\n\\n                                           ..."
+      },
+      {
+        "step": 4,
+        "tool": "tool_search_fulltext",
+        "args": {
+          "query": "shared local temp buffers hit read dirtied written",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-020",
+          "14_1-using-explain-str-019",
+          "14_1-using-explain-str-010",
+          "14_1-using-explain-str-003",
+          "14_1-using-explain-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-020\", \"text\": \"`EXPLAIN` has a `BUFFERS` option that can be used with `ANALYZE` to get even more run time statistics:\\n\\n```sql\\nEXPLAIN (ANALYZE, BUFFERS) SELECT * FROM tenk1 WHERE unique1 < 100 AND unique2 > 9000;\\n\\n                                           ..."
+      },
+      {
+        "step": 5,
+        "tool": "tool_grep_corpus",
+        "args": {
+          "pattern": "shared hit|local hit|temp hit|dirtied|written",
+          "subdir": "docs",
+          "max_matches": 30
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[{\"rel_path\": \"docs/indexes/11.8-partial-indexes.md\", \"line\": 90, \"text\": \"[Example 11.2](indexes-partial.html#INDEXES-PARTIAL-EX2 \\\"Example 11.2. Setting up a Partial Index to Exclude Uninteresting Values\\\") also illustrates that the indexed column and the column used in the predicate do not need t..."
+      },
+      {
+        "step": 6,
+        "tool": "tool_search_fulltext",
+        "args": {
+          "query": "shared local temp buffers hit read dirtied written EXPLAIN",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-020",
+          "14_1-using-explain-str-019",
+          "14_1-using-explain-str-000",
+          "14_1-using-explain-str-010",
+          "14_1-using-explain-str-024"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-020\", \"text\": \"`EXPLAIN` has a `BUFFERS` option that can be used with `ANALYZE` to get even more run time statistics:\\n\\n```sql\\nEXPLAIN (ANALYZE, BUFFERS) SELECT * FROM tenk1 WHERE unique1 < 100 AND unique2 > 9000;\\n\\n                                           ..."
+      },
+      {
+        "step": 7,
+        "tool": "tool_search_fulltext",
+        "args": {
+          "query": "shared local temp buffers hit read dirtied written",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-020",
+          "14_1-using-explain-str-019",
+          "14_1-using-explain-str-010",
+          "14_1-using-explain-str-003",
+          "14_1-using-explain-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-020\", \"text\": \"`EXPLAIN` has a `BUFFERS` option that can be used with `ANALYZE` to get even more run time statistics:\\n\\n```sql\\nEXPLAIN (ANALYZE, BUFFERS) SELECT * FROM tenk1 WHERE unique1 < 100 AND unique2 > 9000;\\n\\n                                           ..."
+      }
+    ],
+    "tool_calls_count": 8,
+    "llm_calls_count": 8,
+    "elapsed_sec": 9.99,
+    "stopped_reason": "max_steps_reached",
+    "q_id": "direct_3",
+    "q_type": "direct",
+    "expected_sources": [
+      "14_1-using-explain-str-020"
+    ],
+    "expected_facts": [
+      "BUFFERS показывает статистику по чтению/записи страниц (shared hit/read, etc.)",
+      "Помогает определить наиболее I/O-интенсивные части запроса"
+    ]
+  },
+  {
+    "question": "Когда движок может вернуть результат прямо из индекса и избежать обращения к строкам таблицы?",
+    "answer": "В предоставленных фрагментах нет информации о том, когда движок может вернуть результат прямо из индекса и избежать обращения к строкам таблицы.",
+    "status": "insufficient_context",
+    "source_ids": [],
+    "sources": [],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "11_9-index-only-scans-str-000",
+      "14_1-using-explain-str-012",
+      "14_1-using-explain-str-005",
+      "14_1-using-explain-str-004",
+      "11_5-combining-multiple-indexes-str-000",
+      "14_1-using-explain-str-008",
+      "14_1-using-explain-str-020",
+      "14_1-using-explain-str-015",
+      "14_1-using-explain-str-007",
+      "14_1-using-explain-str-026",
+      "14_1-using-explain-str-003",
+      "14_1-using-explain-str-014",
+      "14_1-using-explain-str-009",
+      "14_1-using-explain-str-019"
+    ],
+    "log": [
+      {
+        "step": 1,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "index-only scan avoid heap access when can query be answered from index alone"
+        },
+        "found_chunk_ids": [
+          "11_9-index-only-scans-str-000",
+          "14_1-using-explain-str-012",
+          "14_1-using-explain-str-005",
+          "14_1-using-explain-str-004",
+          "11_5-combining-multiple-indexes-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_9-index-only-scans-str-000\", \"text\": \"| 11.9. Index-Only Scans and Covering Indexes | | | | |\\n| --- | --- | --- | --- | --- |\\n| [Prev](indexes-partial.html \\\"11.8. Partial Indexes\\\") | [Up](indexes.html \\\"Chapter 11. Indexes\\\") | Chapter 11. Indexes | [Home](https://www.postgresq..."
+      },
+      {
+        "step": 1,
+        "tool": "tool_search_fulltext",
+        "args": {
+          "query": "index-only scan visibility map heap"
+        },
+        "found_chunk_ids": [
+          "11_9-index-only-scans-str-000",
+          "14_1-using-explain-str-008",
+          "14_1-using-explain-str-005",
+          "14_1-using-explain-str-020",
+          "14_1-using-explain-str-015"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_9-index-only-scans-str-000\", \"text\": \"| 11.9. Index-Only Scans and Covering Indexes | | | | |\\n| --- | --- | --- | --- | --- |\\n| [Prev](indexes-partial.html \\\"11.8. Partial Indexes\\\") | [Up](indexes.html \\\"Chapter 11. Indexes\\\") | Chapter 11. Indexes | [Home](https://www.postgresq..."
+      },
+      {
+        "step": 2,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "visibility map all-visible bit set when vacuum autovacuum heap page"
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-005",
+          "14_1-using-explain-str-007",
+          "14_1-using-explain-str-026",
+          "14_1-using-explain-str-008",
+          "14_1-using-explain-str-015"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-005\", \"text\": \"Here the planner has decided to use a two-step plan: the child plan node visits an index to find the locations of rows matching the index condition, and then the upper plan node actually fetches those rows from the table itself. Fetching rows sepa..."
+      },
+      {
+        "step": 3,
+        "tool": "tool_grep_corpus",
+        "args": {
+          "pattern": "visibility map",
+          "max_matches": 15
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[{\"rel_path\": \"docs/indexes/11.9-index-only-scans.md\", \"line\": 30, \"text\": \"If these two fundamental requirements are met, then all the data values required by the query are available from the index, so an index-only scan is physically possible. But there is an additional requirement for any table s..."
+      },
+      {
+        "step": 4,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "vacuum sets all-visible bit in visibility map when all tuples on page are dead or old enough"
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-003",
+          "14_1-using-explain-str-007",
+          "14_1-using-explain-str-005",
+          "14_1-using-explain-str-014",
+          "14_1-using-explain-str-009"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-003\", \"text\": \"The `rows` value is a little tricky because it is not the number of rows processed or scanned by the plan node, but rather the number emitted by the node. This is often less than the number scanned, as a result of filtering by any `WHERE`-clause c..."
+      },
+      {
+        "step": 5,
+        "tool": "tool_grep_corpus",
+        "args": {
+          "pattern": "all-visible",
+          "max_matches": 15
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[{\"rel_path\": \"docs/indexes/11.9-index-only-scans.md\", \"line\": 32, \"text\": \"In short, while an index-only scan is possible given the two fundamental requirements, it will be a win only if a significant fraction of the table's heap pages have their all-visible map bits set. But tables in which a larg..."
+      },
+      {
+        "step": 6,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "vacuum marks pages all visible in visibility map when no live tuples remain"
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-026",
+          "14_1-using-explain-str-003",
+          "14_1-using-explain-str-015",
+          "14_1-using-explain-str-005",
+          "14_1-using-explain-str-019"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-026\", \"text\": \"BitmapAnd and BitmapOr nodes always report their actual row counts as zero, due to implementation limitations.\\n\\nNormally, `EXPLAIN` will display every plan node created by the planner. However, there are cases where the executor can determine th..."
+      },
+      {
+        "step": 7,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "vacuum visibility map all-visible bit set when page has no live tuples"
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-026",
+          "14_1-using-explain-str-003",
+          "14_1-using-explain-str-005",
+          "14_1-using-explain-str-007",
+          "14_1-using-explain-str-015"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-026\", \"text\": \"BitmapAnd and BitmapOr nodes always report their actual row counts as zero, due to implementation limitations.\\n\\nNormally, `EXPLAIN` will display every plan node created by the planner. However, there are cases where the executor can determine th..."
+      }
+    ],
+    "tool_calls_count": 8,
+    "llm_calls_count": 8,
+    "elapsed_sec": 6.39,
+    "stopped_reason": "max_steps_reached",
+    "q_id": "paraphrased_1",
+    "q_type": "paraphrased",
+    "expected_sources": [
+      "11_9-index-only-scans-str-000"
+    ],
+    "expected_facts": [
+      "Index-Only Scan: если все запрошенные колонки есть в индексе",
+      "Нужен visibility map, чтобы избежать heap fetch"
+    ]
+  },
+  {
+    "question": "Как заставить PostgreSQL использовать индекс, если планировщик его игнорирует?",
+    "answer": "Чтобы заставить PostgreSQL использовать индекс, когда планировщик его игнорирует, можно отключить альтернативные методы доступа с помощью флагов enable/disable (раздел 19.7.1 «Planner Method Configuration»). Например, чтобы принудительно применить индексный скан вместо последовательного, выполните:\n\n```sql\nSET enable_seqscan = off;\n```\n\nПосле этого планировщик будет избегать последовательного скана и, как правило, выберет индексный скан, если он доступен. Аналогично можно отключать другие методы (enable_mergejoin, enable_hashjoin, enable_nestloop и т.д.), чтобы сравнить варианты планов через EXPLAIN.\n\nВажно: это «грубый» инструмент — он лишь отключает определённые стратегии, а не гарантирует конкретный план. После экспериментов не забудьте вернуть настройки в исходное состояние (например, `SET enable_seqscan = on;` или выполнить `RESET enable_seqscan;`), чтобы не влиять на производительность остальных запросов.",
+    "status": "answered",
+    "source_ids": [
+      "14_1-using-explain-str-012"
+    ],
+    "sources": [
+      {
+        "chunk_id": "14_1-using-explain-str-012",
+        "url": "https://www.postgresql.org/docs/17/using-explain.html",
+        "rel_path": "docs/query-plans/14.1-using-explain.md",
+        "lines": "269-290"
+      }
+    ],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "14_1-using-explain-str-012",
+      "14_1-using-explain-str-018",
+      "14_1-using-explain-str-019",
+      "14_1-using-explain-str-005",
+      "14_1-using-explain-str-004",
+      "14_1-using-explain-str-015",
+      "14_1-using-explain-str-007",
+      "14_1-using-explain-str-006",
+      "11_12-examining-index-usage-str-000",
+      "11_11-index-collations-str-000",
+      "14_1-using-explain-str-017",
+      "11_0-indexes-overview-str-000",
+      "11_2-index-types-str-000"
+    ],
+    "log": [
+      {
+        "step": 1,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "force planner to use index instead of sequential scan enable_seqscan",
+          "k": 8
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-012",
+          "14_1-using-explain-str-018",
+          "14_1-using-explain-str-019",
+          "14_1-using-explain-str-005",
+          "14_1-using-explain-str-004",
+          "14_1-using-explain-str-015",
+          "14_1-using-explain-str-007",
+          "14_1-using-explain-str-006"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-012\", \"text\": \"Merge join requires its input data to be sorted on the join keys. In this example each input is sorted by using an index scan to visit the rows in the correct order; but a sequential scan and sort could also be used. (Sequential-scan-and-sort freq..."
+      },
+      {
+        "step": 1,
+        "tool": "tool_search_fulltext",
+        "args": {
+          "query": "enable_seqscan enable_indexscan force index usage",
+          "k": 8
+        },
+        "found_chunk_ids": [
+          "11_12-examining-index-usage-str-000",
+          "14_1-using-explain-str-018",
+          "14_1-using-explain-str-019",
+          "11_11-index-collations-str-000",
+          "14_1-using-explain-str-012",
+          "14_1-using-explain-str-017",
+          "14_1-using-explain-str-007",
+          "11_0-indexes-overview-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_12-examining-index-usage-str-000\", \"text\": \"| 11.12. Examining Index Usage | | | | |\\n| --- | --- | --- | --- | --- |\\n| [Prev](indexes-collations.html \\\"11.11. Indexes and Collations\\\") | [Up](indexes.html \\\"Chapter 11. Indexes\\\") | Chapter 11. Indexes | [Home](https://www.postgre..."
+      },
+      {
+        "step": 2,
+        "tool": "tool_search_fulltext",
+        "args": {
+          "query": "enable_seqscan enable_indexscan enable_bitmapscan planner method configuration",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-012",
+          "11_12-examining-index-usage-str-000",
+          "14_1-using-explain-str-018",
+          "14_1-using-explain-str-019",
+          "11_2-index-types-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-012\", \"text\": \"Merge join requires its input data to be sorted on the join keys. In this example each input is sorted by using an index scan to visit the rows in the correct order; but a sequential scan and sort could also be used. (Sequential-scan-and-sort freq..."
+      },
+      {
+        "step": 3,
+        "tool": "tool_grep_corpus",
+        "args": {
+          "pattern": "enable_seqscan|enable_indexscan|enable_bitmapscan",
+          "subdir": "docs/runtime-config",
+          "max_matches": 15
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[{\"error\": \"Каталог не существует: D:\\\\Projects\\\\LLM\\\\Lab_2\\\\corpus\\\\docs\\\\runtime-config\"}]"
+      },
+      {
+        "step": 4,
+        "tool": "tool_list_dir",
+        "args": {
+          "rel_path": "docs"
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[\"indexes/\", \"query-plans/\"]"
+      },
+      {
+        "step": 5,
+        "tool": "tool_grep_corpus",
+        "args": {
+          "pattern": "enable_seqscan|enable_indexscan|enable_bitmapscan|enable_nestloop",
+          "max_matches": 20
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[{\"rel_path\": \"docs/indexes/11.12-examining-index-usage.md\", \"line\": 19, \"text\": \"* When indexes are not used, it can be useful for testing to force their use. There are run-time parameters that can turn off various plan types (see [Section 19.7.1](https://www.postgresql.org/docs/17/runtime-config-q..."
+      },
+      {
+        "step": 6,
+        "tool": "tool_read_file",
+        "args": {
+          "rel_path": "docs/indexes/11.12-examining-index-usage.md",
+          "line_from": 1,
+          "line_to": 31
+        },
+        "found_chunk_ids": [],
+        "result_preview": "1: | 11.12. Examining Index Usage | | | | |\n2: | --- | --- | --- | --- | --- |\n3: | [Prev](indexes-collations.html \"11.11. Indexes and Collations\") | [Up](indexes.html \"Chapter 11. Indexes\") | Chapter 11. Indexes | [Home](https://www.postgresql.org/docs/17/index.html \"PostgreSQL 17.12 Documentation\"..."
+      },
+      {
+        "step": 7,
+        "tool": "tool_read_file",
+        "args": {
+          "rel_path": "docs/query-plans/14.1-using-explain.md",
+          "line_from": 405,
+          "line_to": 456
+        },
+        "found_chunk_ids": [],
+        "result_preview": "405: Another type of extra information is the number of rows removed by a filter condition:\n406: \n407: ```sql\n408: EXPLAIN ANALYZE SELECT * FROM tenk1 WHERE ten < 7;\n409: \n410:                                                QUERY PLAN\n411: ------------------------------------------------------------..."
+      }
+    ],
+    "tool_calls_count": 8,
+    "llm_calls_count": 8,
+    "elapsed_sec": 8.81,
+    "stopped_reason": "max_steps_reached",
+    "q_id": "paraphrased_2",
+    "q_type": "paraphrased",
+    "expected_sources": [
+      "14_1-using-explain-str-019"
+    ],
+    "expected_facts": [
+      "Можно временно отключить seqscan: SET enable_seqscan TO off;",
+      "Это диагностический приём, не для продакшена"
+    ]
+  },
+  {
+    "question": "Почему индекс может замедлить вставку данных?",
+    "answer": "Индекс может замедлить вставку данных, потому что при каждом INSERT (а также UPDATE и DELETE) база данных должна не только записать строку в таблицу, но и обновить все связанные индексы: найти правильное место в структуре индекса и вставить туда новую запись. Чем больше индексов на таблице и чем сложнее их структура (например, B-tree, GiST, GIN), тем больше дополнительной работы и I/O требуется при каждой вставке. Это увеличивает время выполнения операций записи, хотя и ускоряет последующие выборки.",
+    "status": "partial",
+    "source_ids": [
+      "11_11-index-collations-str-000"
+    ],
+    "sources": [
+      {
+        "chunk_id": "11_11-index-collations-str-000",
+        "url": "https://www.postgresql.org/docs/17/indexes-collations.html",
+        "rel_path": "docs/indexes/11.11-index-collations.md",
+        "lines": "1-46"
+      }
+    ],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "14_1-using-explain-str-019",
+      "11_11-index-collations-str-000",
+      "14_1-using-explain-str-024",
+      "11_8-partial-indexes-str-000",
+      "11_9-index-only-scans-str-000",
+      "11_1-introduction-str-000",
+      "11_0-indexes-overview-str-000",
+      "14_1-using-explain-str-021",
+      "14_1-using-explain-str-026",
+      "11_3-multicolumn-indexes-str-000",
+      "11_6-unique-indexes-str-000",
+      "11_7-indexes-on-expressions-str-000",
+      "14_1-using-explain-str-022",
+      "11_2-index-types-str-006"
+    ],
+    "log": [
+      {
+        "step": 1,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "why index slows down INSERT data insertion overhead",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-019",
+          "11_11-index-collations-str-000",
+          "14_1-using-explain-str-024",
+          "11_8-partial-indexes-str-000",
+          "11_9-index-only-scans-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-019\", \"text\": \"```sql\\nSET enable_seqscan TO off;\\n\\nEXPLAIN ANALYZE SELECT * FROM polygon_tbl WHERE f1 @> polygon '(0.5,2.0)';\\n\\n                                                        QUERY PLAN\\n---------------------------------------------------------------..."
+      },
+      {
+        "step": 1,
+        "tool": "tool_search_fulltext",
+        "args": {
+          "query": "index overhead INSERT performance",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "11_1-introduction-str-000",
+          "11_0-indexes-overview-str-000",
+          "14_1-using-explain-str-021",
+          "14_1-using-explain-str-026",
+          "14_1-using-explain-str-024"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_1-introduction-str-000\", \"text\": \"| 11.1. Introduction | | | | |\\n| --- | --- | --- | --- | --- |\\n| [Prev](indexes.html \\\"Chapter 11. Indexes\\\") | [Up](indexes.html \\\"Chapter 11. Indexes\\\") | Chapter 11. Indexes | [Home](https://www.postgresql.org/docs/17/index.html \\\"PostgreSQL 1..."
+      },
+      {
+        "step": 2,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "indexes add overhead to data manipulation operations update index when table modified",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-021",
+          "11_11-index-collations-str-000",
+          "11_3-multicolumn-indexes-str-000",
+          "11_6-unique-indexes-str-000",
+          "11_7-indexes-on-expressions-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-021\", \"text\": \"```sql\\nBEGIN;\\n\\nEXPLAIN ANALYZE UPDATE tenk1 SET hundred = hundred + 1 WHERE unique1 < 100;\\n\\n                                                           QUERY PLAN\\n-------------------------------------------------------------------​-----------..."
+      },
+      {
+        "step": 3,
+        "tool": "tool_read_file",
+        "args": {
+          "rel_path": "docs/indexes/11.1-introduction.md",
+          "line_from": 55,
+          "line_to": 68
+        },
+        "found_chunk_ids": [],
+        "result_preview": "55: \n56: then it can be flipped around into indexable form if the original *`operator`* has a commutator operator that is a member of the index's operator class.\n57: \n58: Creating an index on a large table can take a long time. By default, PostgreSQL allows reads (`SELECT` statements) to occur on th..."
+      },
+      {
+        "step": 4,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "indexes slow down INSERT UPDATE DELETE maintenance overhead write performance",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-021",
+          "14_1-using-explain-str-022",
+          "14_1-using-explain-str-019",
+          "11_11-index-collations-str-000",
+          "11_2-index-types-str-006"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-021\", \"text\": \"```sql\\nBEGIN;\\n\\nEXPLAIN ANALYZE UPDATE tenk1 SET hundred = hundred + 1 WHERE unique1 < 100;\\n\\n                                                           QUERY PLAN\\n-------------------------------------------------------------------​-----------..."
+      }
+    ],
+    "tool_calls_count": 5,
+    "llm_calls_count": 6,
+    "elapsed_sec": 7.9,
+    "stopped_reason": "final_answer",
+    "q_id": "paraphrased_3",
+    "q_type": "paraphrased",
+    "expected_sources": [
+      "11_1-introduction-str-000"
+    ],
+    "expected_facts": [
+      "Индекс нужно синхронизировать с таблицей при INSERT/UPDATE/DELETE",
+      "Это добавляет overhead к операциям манипуляции данными"
+    ]
+  },
+  {
+    "question": "Почему B-tree может ускорить ORDER BY … LIMIT и как проверить по плану, что отдельной сортировки нет?",
+    "answer": "B-tree ускоряет ORDER BY … LIMIT, потому что он хранит записи в отсортированном порядке и может выдавать строки уже в нужной сортировке. В сочетании с LIMIT n явная сортировка должна обработать все данные, чтобы найти первые n строк, тогда как подходящий B-tree-индекс позволяет сразу взять первые n строк, не сканируя остаток таблицы.\n\nКак проверить по плану, что отдельной сортировки нет:\n1) Выполните EXPLAIN (или EXPLAIN ANALYZE) для запроса.\n2) Убедитесь, что в плане нет узла Sort (или Sort Method) — вместо него должен быть узел Index Scan (или Index Only Scan) по соответствующему B-tree-индексу.\n3) Проверьте, что направление сканирования индекса совпадает с ORDER BY: прямой (forward) скан удовлетворяет ORDER BY x ASC NULLS LAST, обратный (backward) — ORDER BY x DESC NULLS FIRST. Для составных индексов порядок и направления колонок должны совпадать с ORDER BY.\n4) Если в плане присутствует узел Sort, значит сортировка выполняется явно, а не через индекс.",
+    "status": "answered",
+    "source_ids": [
+      "11_2-index-types-str-001"
+    ],
+    "sources": [
+      {
+        "chunk_id": "11_2-index-types-str-001",
+        "url": "https://www.postgresql.org/docs/17/indexes-types.html",
+        "rel_path": "docs/indexes/11.2-index-types.md",
+        "lines": "37-39"
+      }
+    ],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "11_2-index-types-str-001",
+      "11_4-indexes-and-order-by-str-000",
+      "11_2-index-types-str-000",
+      "14_1-using-explain-str-007",
+      "11_9-index-only-scans-str-000",
+      "14_1-using-explain-str-019",
+      "14_1-using-explain-str-006",
+      "14_1-using-explain-str-025",
+      "14_1-using-explain-str-024",
+      "14_1-using-explain-str-012",
+      "14_1-using-explain-str-017"
+    ],
+    "log": [
+      {
+        "step": 1,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "B-tree index accelerates ORDER BY LIMIT avoiding sort",
+          "k": 6
+        },
+        "found_chunk_ids": [
+          "11_2-index-types-str-001",
+          "11_4-indexes-and-order-by-str-000",
+          "11_2-index-types-str-000",
+          "14_1-using-explain-str-007",
+          "11_9-index-only-scans-str-000",
+          "14_1-using-explain-str-019"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_2-index-types-str-001\", \"text\": \"The optimizer can also use a B-tree index for queries involving the pattern matching operators `LIKE` and `~` *if* the pattern is a constant and is anchored to the beginning of the string — for example, `col LIKE 'foo%'` or `col ~ '^foo'`, but not `..."
+      },
+      {
+        "step": 1,
+        "tool": "tool_search_fulltext",
+        "args": {
+          "query": "Index Scan ORDER BY LIMIT no sort",
+          "k": 6
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-006",
+          "11_4-indexes-and-order-by-str-000",
+          "14_1-using-explain-str-025",
+          "14_1-using-explain-str-024",
+          "14_1-using-explain-str-012",
+          "14_1-using-explain-str-017"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-006\", \"text\": \"In this type of plan the table rows are fetched in index order, which makes them even more expensive to read, but there are so few that the extra cost of sorting the row locations is not worth it. You'll most often see this plan type for queries t..."
+      },
+      {
+        "step": 2,
+        "tool": "tool_grep_corpus",
+        "args": {
+          "pattern": "Backward Index Scan",
+          "max_matches": 10
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[]"
+      },
+      {
+        "step": 3,
+        "tool": "tool_grep_corpus",
+        "args": {
+          "pattern": "Backward",
+          "max_matches": 10
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[{\"rel_path\": \"docs/indexes/11.4-indexes-and-order-by.md\", \"line\": 13, \"text\": \"By default, B-tree indexes store their entries in ascending order with nulls last (table TID is treated as a tiebreaker column among otherwise equal entries). This means that a forward scan of an index on column `x` prod..."
+      }
+    ],
+    "tool_calls_count": 4,
+    "llm_calls_count": 5,
+    "elapsed_sec": 7.16,
+    "stopped_reason": "final_answer",
+    "q_id": "multi_1",
+    "q_type": "multi_source",
+    "expected_sources": [
+      "11_4-indexes-and-order-by-str-000",
+      "14_1-using-explain-str-001"
+    ],
+    "expected_facts": [
+      "B-tree хранит данные в отсортированном порядке, поэтому Index Scan может вернуть строки уже в нужном порядке",
+      "При LIMIT планировщик может остановиться раньше, не читая всю таблицу",
+      "В плане не должно быть узла Sort; должен быть Index Scan с нужным индексом"
+    ]
+  },
+  {
+    "question": "Как частичный индекс (partial index) помогает уменьшить размер индекса, и как это видно в плане запроса?",
+    "answer": "В предоставленных фрагментах нет информации о частичных индексах (partial index), их влиянии на размер индекса или о том, как это отражается в плане запроса.",
+    "status": "insufficient_context",
+    "source_ids": [],
+    "sources": [],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "11_8-partial-indexes-str-000",
+      "14_1-using-explain-str-018",
+      "14_1-using-explain-str-004",
+      "14_1-using-explain-str-005",
+      "11_7-indexes-on-expressions-str-000",
+      "14_1-using-explain-str-007",
+      "11_9-index-only-scans-str-000",
+      "11_0-indexes-overview-str-000",
+      "11_12-examining-index-usage-str-000",
+      "14_1-using-explain-str-015"
+    ],
+    "log": [
+      {
+        "step": 1,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "partial index WHERE clause reduces index size and query plan",
+          "k": 6
+        },
+        "found_chunk_ids": [
+          "11_8-partial-indexes-str-000",
+          "14_1-using-explain-str-018",
+          "14_1-using-explain-str-004",
+          "14_1-using-explain-str-005",
+          "11_7-indexes-on-expressions-str-000",
+          "14_1-using-explain-str-007"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_8-partial-indexes-str-000\", \"text\": \"| 11.8. Partial Indexes | | | | |\\n| --- | --- | --- | --- | --- |\\n| [Prev](indexes-expressional.html \\\"11.7. Indexes on Expressions\\\") | [Up](indexes.html \\\"Chapter 11. Indexes\\\") | Chapter 11. Indexes | [Home](https://www.postgresql.org/docs/..."
+      },
+      {
+        "step": 1,
+        "tool": "tool_search_fulltext",
+        "args": {
+          "query": "partial index WHERE clause",
+          "k": 6
+        },
+        "found_chunk_ids": [
+          "11_9-index-only-scans-str-000",
+          "11_8-partial-indexes-str-000",
+          "11_7-indexes-on-expressions-str-000",
+          "11_0-indexes-overview-str-000",
+          "14_1-using-explain-str-005",
+          "14_1-using-explain-str-004"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_9-index-only-scans-str-000\", \"text\": \"| 11.9. Index-Only Scans and Covering Indexes | | | | |\\n| --- | --- | --- | --- | --- |\\n| [Prev](indexes-partial.html \\\"11.8. Partial Indexes\\\") | [Up](indexes.html \\\"Chapter 11. Indexes\\\") | Chapter 11. Indexes | [Home](https://www.postgresq..."
+      },
+      {
+        "step": 2,
+        "tool": "tool_grep_corpus",
+        "args": {
+          "pattern": "Index Cond.*WHERE|WHERE.*Index Cond|partial index.*plan|plan.*partial index",
+          "max_matches": 15
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[{\"rel_path\": \"docs/indexes/11.8-partial-indexes.md\", \"line\": 90, \"text\": \"[Example 11.2](indexes-partial.html#INDEXES-PARTIAL-EX2 \\\"Example 11.2. Setting up a Partial Index to Exclude Uninteresting Values\\\") also illustrates that the indexed column and the column used in the predicate do not need t..."
+      },
+      {
+        "step": 3,
+        "tool": "tool_grep_corpus",
+        "args": {
+          "pattern": "WHERE.*Index Cond|Index Cond.*WHERE",
+          "max_matches": 10
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[]"
+      },
+      {
+        "step": 4,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "EXPLAIN output partial index Index Cond WHERE predicate shown in plan",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "11_8-partial-indexes-str-000",
+          "14_1-using-explain-str-004",
+          "14_1-using-explain-str-005",
+          "11_12-examining-index-usage-str-000",
+          "14_1-using-explain-str-015"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_8-partial-indexes-str-000\", \"text\": \"| 11.8. Partial Indexes | | | | |\\n| --- | --- | --- | --- | --- |\\n| [Prev](indexes-expressional.html \\\"11.7. Indexes on Expressions\\\") | [Up](indexes.html \\\"Chapter 11. Indexes\\\") | Chapter 11. Indexes | [Home](https://www.postgresql.org/docs/..."
+      },
+      {
+        "step": 5,
+        "tool": "tool_grep_corpus",
+        "args": {
+          "pattern": "Index Cond:.*WHERE|WHERE.*Index Cond",
+          "max_matches": 10
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[]"
+      },
+      {
+        "step": 6,
+        "tool": "tool_grep_corpus",
+        "args": {
+          "pattern": "Index Cond",
+          "max_matches": 20
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[{\"rel_path\": \"docs/query-plans/14.1-using-explain.md\", \"line\": 91, \"text\": \"Index Cond: (unique1 < 100)\"}, {\"rel_path\": \"docs/query-plans/14.1-using-explain.md\", \"line\": 94, \"text\": \"Here the planner has decided to use a two-step plan: the child plan node visits an index to find the locations of ro..."
+      },
+      {
+        "step": 7,
+        "tool": "tool_grep_corpus",
+        "args": {
+          "pattern": "WHERE.*Index Cond|Index Cond.*WHERE",
+          "max_matches": 10
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[]"
+      }
+    ],
+    "tool_calls_count": 8,
+    "llm_calls_count": 8,
+    "elapsed_sec": 7.74,
+    "stopped_reason": "max_steps_reached",
+    "q_id": "multi_2",
+    "q_type": "multi_source",
+    "expected_sources": [
+      "11_8-partial-indexes-str-000",
+      "14_1-using-explain-str-001"
+    ],
+    "expected_facts": [
+      "Partial index создаётся с условием WHERE и содержит только строки, удовлетворяющие условию",
+      "Это уменьшает размер индекса и ускоряет его обновление",
+      "В плане запроса виден Index Scan / Bitmap Index Scan по этому индексу при выполнении условия"
+    ]
+  },
+  {
+    "question": "Чем GiST отличается от B-tree по типу поддерживаемых операторов, и как это отражается на плане запроса?",
+    "answer": "B-tree поддерживает фиксированный набор операторов сравнения: <, <=, =, >=, >, а также эквивалентные конструкции BETWEEN и IN, условия IS NULL / IS NOT NULL, а при определённых условиях — LIKE/~ с якорем в начале строки. Планировщик использует B-tree, когда в запросе встречается один из этих операторов, и может использовать индекс для получения данных в отсортированном порядке.\n\nGiST — это не конкретный тип индекса, а инфраструктура, в рамках которой можно реализовать множество различных стратегий индексирования. Поэтому набор поддерживаемых операторов зависит от конкретного operator class (стратегии). Например, стандартные GiST operator classes для двумерных геометрических типов поддерживают операторы <<, &<, &>, >>, <<|, &<|, |&>, |>>, @>, <@, ~=, &&. Кроме того, GiST способен оптимизировать «nearest-neighbor» запросы (поиск ближайших соседей), например ORDER BY location <-> point ... LIMIT n, если соответствующий operator class поддерживает ordering operators.\n\nТаким образом, в плане запроса B-tree будет выбран для простых сравнений и сортировки по упорядочиваемым данным, тогда как GiST — для более сложных операций (геометрические отношения, поиск ближайших соседей и т.п.), где операторы определяются выбранным operator class.",
+    "status": "answered",
+    "source_ids": [
+      "11_2-index-types-str-004"
+    ],
+    "sources": [
+      {
+        "chunk_id": "11_2-index-types-str-004",
+        "url": "https://www.postgresql.org/docs/17/indexes-types.html",
+        "rel_path": "docs/indexes/11.2-index-types.md",
+        "lines": "67-79"
+      }
+    ],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "11_2-index-types-str-004",
+      "11_2-index-types-str-000",
+      "11_2-index-types-str-003",
+      "11_2-index-types-str-001",
+      "11_2-index-types-str-005",
+      "11_10-operator-classes-str-000",
+      "14_1-using-explain-str-019",
+      "11_2-index-types-str-006",
+      "11_3-multicolumn-indexes-str-000",
+      "11_10-operator-classes-str-001",
+      "11_0-indexes-overview-str-000",
+      "14_1-using-explain-str-018",
+      "14_1-using-explain-str-021",
+      "14_1-using-explain-str-007",
+      "14_1-using-explain-str-005",
+      "14_1-using-explain-str-008",
+      "14_1-using-explain-str-025",
+      "14_1-using-explain-str-011"
+    ],
+    "log": [
+      {
+        "step": 1,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "GiST index operators supported vs B-tree operators",
+          "k": 8
+        },
+        "found_chunk_ids": [
+          "11_2-index-types-str-004",
+          "11_2-index-types-str-000",
+          "11_2-index-types-str-003",
+          "11_2-index-types-str-001",
+          "11_2-index-types-str-005",
+          "11_10-operator-classes-str-000",
+          "14_1-using-explain-str-019",
+          "11_2-index-types-str-006"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_2-index-types-str-004\", \"text\": \"### 11.2.4. SP-GiST [#](indexes-types.html#INDEXES-TYPE-SPGIST)\\n\\nSP-GiST indexes, like GiST indexes, offer an infrastructure that supports various kinds of searches. SP-GiST permits implementation of a wide range of different non-balanced disk-bas..."
+      },
+      {
+        "step": 1,
+        "tool": "tool_search_fulltext",
+        "args": {
+          "query": "GiST B-tree operators operator class",
+          "k": 8
+        },
+        "found_chunk_ids": [
+          "11_10-operator-classes-str-000",
+          "11_2-index-types-str-000",
+          "11_2-index-types-str-001",
+          "11_2-index-types-str-003",
+          "11_2-index-types-str-005",
+          "11_3-multicolumn-indexes-str-000",
+          "11_2-index-types-str-004",
+          "11_10-operator-classes-str-001"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_10-operator-classes-str-000\", \"text\": \"## 11.10. Operator Classes and Operator Families [#](indexes-opclass.html#INDEXES-OPCLASS)\\n\\nAn index definition can specify an *operator class* for each column of an index.\\n\\n```sql\\nCREATE INDEX name ON table (column opclass [ ( opclass_op..."
+      },
+      {
+        "step": 2,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "lossy index recheck Rows Removed by Index Recheck GiST",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-019",
+          "11_0-indexes-overview-str-000",
+          "14_1-using-explain-str-018",
+          "14_1-using-explain-str-021",
+          "14_1-using-explain-str-007"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-019\", \"text\": \"```sql\\nSET enable_seqscan TO off;\\n\\nEXPLAIN ANALYZE SELECT * FROM polygon_tbl WHERE f1 @> polygon '(0.5,2.0)';\\n\\n                                                        QUERY PLAN\\n---------------------------------------------------------------..."
+      },
+      {
+        "step": 2,
+        "tool": "tool_search_fulltext",
+        "args": {
+          "query": "Index Scan Index Cond Index Recheck lossy",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-019",
+          "14_1-using-explain-str-007",
+          "14_1-using-explain-str-005",
+          "14_1-using-explain-str-008",
+          "14_1-using-explain-str-018"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-019\", \"text\": \"```sql\\nSET enable_seqscan TO off;\\n\\nEXPLAIN ANALYZE SELECT * FROM polygon_tbl WHERE f1 @> polygon '(0.5,2.0)';\\n\\n                                                        QUERY PLAN\\n---------------------------------------------------------------..."
+      },
+      {
+        "step": 3,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "Index Scan Index Cond Index Recheck lossy",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-019",
+          "14_1-using-explain-str-008",
+          "14_1-using-explain-str-007",
+          "14_1-using-explain-str-025",
+          "14_1-using-explain-str-011"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-019\", \"text\": \"```sql\\nSET enable_seqscan TO off;\\n\\nEXPLAIN ANALYZE SELECT * FROM polygon_tbl WHERE f1 @> polygon '(0.5,2.0)';\\n\\n                                                        QUERY PLAN\\n---------------------------------------------------------------..."
+      },
+      {
+        "step": 4,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "lossy index recheck Rows Removed by Index Recheck",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-019",
+          "14_1-using-explain-str-018",
+          "14_1-using-explain-str-025",
+          "14_1-using-explain-str-021",
+          "14_1-using-explain-str-007"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-019\", \"text\": \"```sql\\nSET enable_seqscan TO off;\\n\\nEXPLAIN ANALYZE SELECT * FROM polygon_tbl WHERE f1 @> polygon '(0.5,2.0)';\\n\\n                                                        QUERY PLAN\\n---------------------------------------------------------------..."
+      },
+      {
+        "step": 5,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "lossy index recheck Rows Removed by Index Recheck",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-019",
+          "14_1-using-explain-str-018",
+          "14_1-using-explain-str-025",
+          "14_1-using-explain-str-021",
+          "14_1-using-explain-str-007"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-019\", \"text\": \"```sql\\nSET enable_seqscan TO off;\\n\\nEXPLAIN ANALYZE SELECT * FROM polygon_tbl WHERE f1 @> polygon '(0.5,2.0)';\\n\\n                                                        QUERY PLAN\\n---------------------------------------------------------------..."
+      },
+      {
+        "step": 6,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "lossy index recheck Rows Removed by Index Recheck",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-019",
+          "14_1-using-explain-str-018",
+          "14_1-using-explain-str-025",
+          "14_1-using-explain-str-021",
+          "14_1-using-explain-str-007"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-019\", \"text\": \"```sql\\nSET enable_seqscan TO off;\\n\\nEXPLAIN ANALYZE SELECT * FROM polygon_tbl WHERE f1 @> polygon '(0.5,2.0)';\\n\\n                                                        QUERY PLAN\\n---------------------------------------------------------------..."
+      }
+    ],
+    "tool_calls_count": 8,
+    "llm_calls_count": 7,
+    "elapsed_sec": 7.43,
+    "stopped_reason": "max_steps_reached",
+    "q_id": "multi_3",
+    "q_type": "multi_source",
+    "expected_sources": [
+      "11_2-index-types-str-002",
+      "14_1-using-explain-str-019"
+    ],
+    "expected_facts": [
+      "GiST поддерживает операторы для геометрических данных (<<, &<, && и т.д.), а B-tree — для сравнений (<, <=, =, >=, >)",
+      "GiST может быть lossy: индекс возвращает кандидатов, затем выполняется recheck",
+      "В плане это видно как 'Rows Removed by Index Recheck'"
+    ]
+  },
+  {
+    "question": "Сколько миллисекунд займёт запрос на моём сервере при 100 параллельных пользователях?",
+    "answer": "На основании предоставленных фрагментов документации PostgreSQL невозможно определить, сколько миллисекунд займёт ваш запрос при 100 параллельных пользователях. Документация содержит общие предупреждения о том, что результаты EXPLAIN ANALYZE не следует экстраполировать на ситуации, существенно отличающиеся от тестируемой (например, на другие размеры таблиц или нагрузки), и что время выполнения зависит от множества факторов: размера данных, плана запроса, конфигурации сервера, конкуренции за ресурсы и т.д. Конкретных чисел или формул для расчёта времени при 100 параллельных пользователях в предоставленных фрагментах нет.",
+    "status": "insufficient_context",
+    "source_ids": [
+      "14_1-using-explain-str-024"
+    ],
+    "sources": [
+      {
+        "chunk_id": "14_1-using-explain-str-024",
+        "url": "https://www.postgresql.org/docs/17/using-explain.html",
+        "rel_path": "docs/query-plans/14.1-using-explain.md",
+        "lines": "531-540"
+      }
+    ],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "14_1-using-explain-str-024",
+      "14_1-using-explain-str-003",
+      "14_1-using-explain-str-016",
+      "14_1-using-explain-str-009",
+      "14_1-using-explain-str-023",
+      "14_1-using-explain-str-021",
+      "11_12-examining-index-usage-str-000",
+      "14_1-using-explain-str-019",
+      "14_1-using-explain-str-002",
+      "14_1-using-explain-str-026",
+      "14_1-using-explain-str-004",
+      "14_1-using-explain-str-015"
+    ],
+    "log": [
+      {
+        "step": 1,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "query execution time milliseconds concurrent users parallel load",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-024",
+          "14_1-using-explain-str-003",
+          "14_1-using-explain-str-016",
+          "14_1-using-explain-str-009",
+          "14_1-using-explain-str-023"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-024\", \"text\": \"### 14.1.3. Caveats [#](using-explain.html#USING-EXPLAIN-CAVEATS)\\n\\nThere are two significant ways in which run times measured by `EXPLAIN ANALYZE` can deviate from normal execution of the same query. First, since no output rows are delivered to ..."
+      },
+      {
+        "step": 1,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "performance tuning concurrent connections workload",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-003",
+          "14_1-using-explain-str-009",
+          "14_1-using-explain-str-016",
+          "14_1-using-explain-str-021",
+          "11_12-examining-index-usage-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-003\", \"text\": \"The `rows` value is a little tricky because it is not the number of rows processed or scanned by the plan node, but rather the number emitted by the node. This is often less than the number scanned, as a result of filtering by any `WHERE`-clause c..."
+      },
+      {
+        "step": 2,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "load testing concurrent connections pgbench benchmark",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-024",
+          "14_1-using-explain-str-003",
+          "14_1-using-explain-str-019",
+          "14_1-using-explain-str-002",
+          "11_12-examining-index-usage-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-024\", \"text\": \"### 14.1.3. Caveats [#](using-explain.html#USING-EXPLAIN-CAVEATS)\\n\\nThere are two significant ways in which run times measured by `EXPLAIN ANALYZE` can deviate from normal execution of the same query. First, since no output rows are delivered to ..."
+      },
+      {
+        "step": 2,
+        "tool": "tool_search_fulltext",
+        "args": {
+          "query": "concurrent users performance estimate milliseconds",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-026",
+          "14_1-using-explain-str-016",
+          "14_1-using-explain-str-004",
+          "14_1-using-explain-str-015",
+          "11_12-examining-index-usage-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-026\", \"text\": \"BitmapAnd and BitmapOr nodes always report their actual row counts as zero, due to implementation limitations.\\n\\nNormally, `EXPLAIN` will display every plan node created by the planner. However, there are cases where the executor can determine th..."
+      }
+    ],
+    "tool_calls_count": 4,
+    "llm_calls_count": 4,
+    "elapsed_sec": 7.72,
+    "stopped_reason": "final_answer",
+    "q_id": "no_answer_1",
+    "q_type": "no_answer",
+    "expected_sources": [],
+    "expected_facts": []
+  },
+  {
+    "question": "Какая версия PostgreSQL лучше всего подходит для продакшена в 2026 году?",
+    "answer": "В предоставленных фрагментах документации PostgreSQL 17.12 нет рекомендаций по выбору версии для продакшена в 2026 году. Фрагменты описывают только технические аспекты: типы индексов, использование EXPLAIN и планировщик запросов.",
+    "status": "insufficient_context",
+    "source_ids": [],
+    "sources": [],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "11_0-indexes-overview-str-000",
+      "14_1-using-explain-str-003",
+      "11_2-index-types-str-000",
+      "14_1-using-explain-str-000",
+      "11_4-indexes-and-order-by-str-000",
+      "11_7-indexes-on-expressions-str-000",
+      "11_1-introduction-str-000",
+      "14_1-using-explain-str-002"
+    ],
+    "log": [
+      {
+        "step": 1,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "recommended PostgreSQL version for production use",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "11_0-indexes-overview-str-000",
+          "14_1-using-explain-str-003",
+          "11_2-index-types-str-000",
+          "14_1-using-explain-str-000",
+          "11_4-indexes-and-order-by-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_0-indexes-overview-str-000\", \"text\": \"| Chapter 11. Indexes | | | | |\\n| --- | --- | --- | --- | --- |\\n| [Prev](https://www.postgresql.org/docs/17/typeconv-select.html \\\"10.6. SELECT Output Columns\\\") | [Up](https://www.postgresql.org/docs/17/sql.html \\\"Part II. The SQL Language\\\"..."
+      },
+      {
+        "step": 1,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "PostgreSQL 17 release new features",
+          "k": 5
+        },
+        "found_chunk_ids": [
+          "14_1-using-explain-str-000",
+          "11_7-indexes-on-expressions-str-000",
+          "11_4-indexes-and-order-by-str-000",
+          "11_0-indexes-overview-str-000",
+          "11_1-introduction-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"14_1-using-explain-str-000\", \"text\": \"## 14.1. Using `EXPLAIN` [#](using-explain.html#USING-EXPLAIN)\\n\\n[14.1.1. `EXPLAIN` Basics](using-explain.html#USING-EXPLAIN-BASICS)\\n\\n[14.1.2. `EXPLAIN ANALYZE`](using-explain.html#USING-EXPLAIN-ANALYZE)\\n\\n[14.1.3. Caveats](using-explain.html#..."
+      },
+      {
+        "step": 2,
+        "tool": "tool_grep_corpus",
+        "args": {
+          "pattern": "17\\.12",
+          "max_matches": 5
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[{\"rel_path\": \"docs/indexes/11.0-indexes-overview.md\", \"line\": 3, \"text\": \"| [Prev](https://www.postgresql.org/docs/17/typeconv-select.html \\\"10.6. SELECT Output Columns\\\") | [Up](https://www.postgresql.org/docs/17/sql.html \\\"Part II. The SQL Language\\\") | Part II. The SQL Language | [Home](https://..."
+      },
+      {
+        "step": 2,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "PostgreSQL release notes version 17.12",
+          "k": 3
+        },
+        "found_chunk_ids": [
+          "11_0-indexes-overview-str-000",
+          "14_1-using-explain-str-002",
+          "14_1-using-explain-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_0-indexes-overview-str-000\", \"text\": \"| Chapter 11. Indexes | | | | |\\n| --- | --- | --- | --- | --- |\\n| [Prev](https://www.postgresql.org/docs/17/typeconv-select.html \\\"10.6. SELECT Output Columns\\\") | [Up](https://www.postgresql.org/docs/17/sql.html \\\"Part II. The SQL Language\\\"..."
+      }
+    ],
+    "tool_calls_count": 4,
+    "llm_calls_count": 4,
+    "elapsed_sec": 4.18,
+    "stopped_reason": "final_answer",
+    "q_id": "no_answer_2",
+    "q_type": "no_answer",
+    "expected_sources": [],
+    "expected_facts": []
+  },
+  {
+    "question": "Какой индекс выбрать для колонки jsonb в моей таблице с 10 млн строк?",
+    "answer": "Для колонки типа jsonb в PostgreSQL рекомендуется использовать индекс GIN (Generalized Inverted Index). GIN — это «инверсный индекс», который подходит для значений, содержащих несколько компонентных значений (как массивы и jsonb), и эффективно обрабатывает запросы, проверяющие наличие конкретных компонентных значений. В стандартной поставке PostgreSQL есть GIN-операторные классы для jsonb (jsonb_ops и jsonb_path_ops), которые поддерживают операторы @>, <@, ? и другие. Для таблицы с 10 млн строк GIN-индекс будет наиболее производительным для типичных запросов к jsonb-колонке (поиск по ключам, вложенным значениям, containment-операторам). Альтернатива — GiST, но он менее эффективен для jsonb. Если же вы ищете по конкретным скалярным значениям внутри jsonb, можно также рассмотреть expression-индексы (B-tree) на извлечённых полях.",
+    "status": "partial",
+    "source_ids": [
+      "11_0-indexes-overview-str-000"
+    ],
+    "sources": [
+      {
+        "chunk_id": "11_0-indexes-overview-str-000",
+        "url": "https://www.postgresql.org/docs/17/indexes.html",
+        "rel_path": "docs/indexes/11.0-indexes-overview.md",
+        "lines": "1-54"
+      }
+    ],
+    "validation_ok": true,
+    "invalid_ids": [],
+    "empty_sources_error": false,
+    "context_ids": [
+      "11_0-indexes-overview-str-000",
+      "14_1-using-explain-str-019",
+      "11_2-index-types-str-005",
+      "11_2-index-types-str-000",
+      "11_2-index-types-str-006",
+      "11_2-index-types-str-003",
+      "11_3-multicolumn-indexes-str-000",
+      "11_4-indexes-and-order-by-str-000",
+      "11_9-index-only-scans-str-000",
+      "11_8-partial-indexes-str-000",
+      "11_11-index-collations-str-000",
+      "11_10-operator-classes-str-001",
+      "11_10-operator-classes-str-002",
+      "11_2-index-types-str-001",
+      "11_10-operator-classes-str-000"
+    ],
+    "log": [
+      {
+        "step": 1,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "Выбор индекса для колонки jsonb, GIN vs GiST, производительность на больших таблицах",
+          "k": 8
+        },
+        "found_chunk_ids": [
+          "11_0-indexes-overview-str-000",
+          "14_1-using-explain-str-019",
+          "11_2-index-types-str-005",
+          "11_2-index-types-str-000",
+          "11_2-index-types-str-006",
+          "11_2-index-types-str-003",
+          "11_3-multicolumn-indexes-str-000",
+          "11_4-indexes-and-order-by-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_0-indexes-overview-str-000\", \"text\": \"| Chapter 11. Indexes | | | | |\\n| --- | --- | --- | --- | --- |\\n| [Prev](https://www.postgresql.org/docs/17/typeconv-select.html \\\"10.6. SELECT Output Columns\\\") | [Up](https://www.postgresql.org/docs/17/sql.html \\\"Part II. The SQL Language\\\"..."
+      },
+      {
+        "step": 1,
+        "tool": "tool_search_fulltext",
+        "args": {
+          "query": "jsonb GIN index choice",
+          "k": 8
+        },
+        "found_chunk_ids": [
+          "11_2-index-types-str-005",
+          "11_2-index-types-str-000",
+          "11_0-indexes-overview-str-000",
+          "11_3-multicolumn-indexes-str-000",
+          "11_2-index-types-str-006",
+          "11_9-index-only-scans-str-000",
+          "11_8-partial-indexes-str-000",
+          "11_11-index-collations-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_2-index-types-str-005\", \"text\": \"### 11.2.5. GIN [#](indexes-types.html#INDEXES-TYPES-GIN)\\n\\nGIN indexes are “inverted indexes” which are appropriate for data values that contain multiple component values, such as arrays. An inverted index contains a separate entry for each compon..."
+      },
+      {
+        "step": 2,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "jsonb indexing GIN gin_trgm_ops jsonpath operators @> ?",
+          "k": 8
+        },
+        "found_chunk_ids": [
+          "11_2-index-types-str-005",
+          "11_2-index-types-str-006",
+          "11_2-index-types-str-003",
+          "14_1-using-explain-str-019",
+          "11_2-index-types-str-000",
+          "11_10-operator-classes-str-001",
+          "11_10-operator-classes-str-002",
+          "11_0-indexes-overview-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_2-index-types-str-005\", \"text\": \"### 11.2.5. GIN [#](indexes-types.html#INDEXES-TYPES-GIN)\\n\\nGIN indexes are “inverted indexes” which are appropriate for data values that contain multiple component values, such as arrays. An inverted index contains a separate entry for each compon..."
+      },
+      {
+        "step": 2,
+        "tool": "tool_grep_corpus",
+        "args": {
+          "pattern": "jsonb",
+          "max_matches": 30
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[]"
+      },
+      {
+        "step": 3,
+        "tool": "tool_search_docs",
+        "args": {
+          "query": "jsonb indexing section 8.5 jsonpath operators @> ? ?| ?&",
+          "k": 8
+        },
+        "found_chunk_ids": [
+          "11_10-operator-classes-str-002",
+          "11_10-operator-classes-str-001",
+          "11_11-index-collations-str-000",
+          "11_2-index-types-str-001",
+          "11_10-operator-classes-str-000",
+          "11_2-index-types-str-005",
+          "11_2-index-types-str-003",
+          "11_2-index-types-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_10-operator-classes-str-002\", \"text\": \"This query shows all defined operator families and all the operators included in each family:\\n\\n```sql\\nSELECT am.amname AS index_method,\\n       opf.opfname AS opfamily_name,\\n       amop.amopopr::regoperator AS opfamily_operator\\n    FROM p..."
+      },
+      {
+        "step": 3,
+        "tool": "tool_search_fulltext",
+        "args": {
+          "query": "jsonb indexing",
+          "k": 8
+        },
+        "found_chunk_ids": [
+          "11_2-index-types-str-005",
+          "11_2-index-types-str-006",
+          "11_2-index-types-str-003",
+          "11_2-index-types-str-001",
+          "11_8-partial-indexes-str-000"
+        ],
+        "result_preview": "[{\"chunk_id\": \"11_2-index-types-str-005\", \"text\": \"### 11.2.5. GIN [#](indexes-types.html#INDEXES-TYPES-GIN)\\n\\nGIN indexes are “inverted indexes” which are appropriate for data values that contain multiple component values, such as arrays. An inverted index contains a separate entry for each compon..."
+      },
+      {
+        "step": 4,
+        "tool": "tool_list_dir",
+        "args": {
+          "rel_path": "docs"
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[\"indexes/\", \"query-plans/\"]"
+      },
+      {
+        "step": 4,
+        "tool": "tool_grep_corpus",
+        "args": {
+          "pattern": "jsonb",
+          "subdir": "docs",
+          "max_matches": 30
+        },
+        "found_chunk_ids": [],
+        "result_preview": "[]"
+      }
+    ],
+    "tool_calls_count": 8,
+    "llm_calls_count": 5,
+    "elapsed_sec": 6.29,
+    "stopped_reason": "max_steps_reached",
+    "q_id": "no_answer_3",
+    "q_type": "no_answer",
+    "expected_sources": [],
+    "expected_facts": []
+  }
+]
